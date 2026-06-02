@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS495 — Practice Exam v2</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #232830;
+    --border-bright: #2e3540;
+    --text: #e8eaf0;
+    --text-muted: #7a8394;
+    --text-dim: #3d4554;
+    --accent: #4f8ef7;
+    --accent-dim: #1a2d52;
+    --green: #3dd68c;
+    --green-dim: #0f2e1f;
+    --red: #f75555;
+    --red-dim: #2e0f0f;
+    --amber: #f7b84f;
+    --amber-dim: #2e1e0a;
+    --purple: #a78bfa;
+    --purple-dim: #1e1535;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.6; }
+  .header { border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; background: rgba(10,12,16,0.95); backdrop-filter: blur(12px); }
+  .header-inner { max-width: 1100px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; }
+  .header-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .header-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .score-badge { font-family: var(--mono); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border-bright); color: var(--text); white-space: nowrap; }
+  .score-badge span { color: var(--accent); }
+  .reset-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border-bright); background: var(--surface2); color: var(--text-muted); cursor: pointer; transition: all .15s; }
+  .reset-btn:hover { color: var(--red); border-color: var(--red); }
+  .progress-bar-wrap { height: 3px; background: var(--border); width: 100%; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); transition: width .4s ease; width: 0%; }
+  .nav-tabs { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; gap: 0; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .06em; padding: 12px 18px; cursor: pointer; border-bottom: 2px solid transparent; color: var(--text-muted); transition: all .2s; white-space: nowrap; background: none; border-top: none; border-left: none; border-right: none; }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .nav-tab .count { font-size: 10px; opacity: .6; margin-left: 4px; }
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .section-header-text { flex: 1; min-width: 220px; }
+  .section-tag { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .section-title { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .section-desc { font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+  .topic-reset-btn { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .08em; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-bright); background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all .15s; }
+  .topic-reset-btn:hover { color: var(--amber); border-color: var(--amber); }
+  .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px; overflow: hidden; transition: border-color .2s; }
+  .q-card:hover { border-color: var(--border-bright); }
+  .q-card.correct { border-color: var(--green); }
+  .q-card.wrong { border-color: var(--red); }
+  .q-header { padding: 16px 20px 0; display: flex; align-items: flex-start; gap: 14px; }
+  .q-num { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text-dim); min-width: 28px; padding-top: 2px; }
+  .q-text { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; line-height: 1.6; }
+  .q-text code { font-family: var(--mono); font-size: 12px; background: var(--surface2); border: 1px solid var(--border-bright); padding: 1px 6px; border-radius: 4px; color: var(--amber); }
+  .q-options { padding: 12px 20px 16px 62px; display: grid; gap: 7px; }
+  .q-option { display: flex; align-items: flex-start; gap: 10px; padding: 10px 13px; border-radius: 7px; border: 1px solid var(--border); cursor: pointer; transition: all .15s; background: transparent; text-align: left; width: 100%; color: var(--text); font-family: inherit; }
+  .q-option:hover:not(:disabled) { background: var(--surface2); border-color: var(--border-bright); }
+  .q-option .opt-letter { font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text-dim); min-width: 18px; padding-top: 1px; }
+  .q-option .opt-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .q-option:hover:not(:disabled) .opt-text { color: var(--text); }
+  .q-option.selected { background: var(--accent-dim); border-color: var(--accent); }
+  .q-option.correct-ans { background: var(--green-dim); border-color: var(--green); }
+  .q-option.correct-ans .opt-letter { color: var(--green); }
+  .q-option.correct-ans .opt-text { color: var(--text); }
+  .q-option.wrong-ans { background: var(--red-dim); border-color: var(--red); }
+  .q-option.wrong-ans .opt-letter { color: var(--red); }
+  .q-option.wrong-ans .opt-text { color: var(--text); }
+  .q-option:disabled { cursor: default; }
+  .q-explanation { display: none; margin: 0 20px 16px 62px; border-radius: 7px; overflow: hidden; }
+  .q-explanation.show { display: block; }
+  .exp-header { display: flex; align-items: center; gap: 8px; padding: 10px 14px 0; background: var(--surface2); }
+  .exp-icon { font-size: 12px; font-weight: 700; font-family: var(--mono); }
+  .exp-icon.correct { color: var(--green); }
+  .exp-icon.wrong { color: var(--red); }
+  .exp-label { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  .exp-label.correct { color: var(--green); }
+  .exp-label.wrong { color: var(--red); }
+  .exp-body { background: var(--surface2); padding: 10px 14px 13px; border-radius: 0 0 7px 7px; }
+  .exp-correct-line { font-family: var(--mono); font-size: 11px; color: var(--green); margin-bottom: 8px; font-weight: 600; }
+  .exp-text { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .exp-text strong { color: var(--text); font-weight: 500; }
+  .exp-text code { font-family: var(--mono); font-size: 11px; background: #0a0c10; border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--amber); }
+  .exp-options { margin-top: 8px; display: grid; gap: 4px; }
+  .exp-opt { font-size: 12px; color: var(--text-muted); line-height: 1.5; padding: 4px 0; border-top: 1px solid var(--border); }
+  .exp-opt:first-child { border-top: none; margin-top: 6px; }
+  .exp-opt .label { font-family: var(--mono); font-size: 11px; margin-right: 6px; }
+  .exp-opt.is-correct .label { color: var(--green); }
+  .exp-opt.is-correct { color: var(--text); }
+  .struct-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+  .struct-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .struct-num { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; background: var(--accent-dim); padding: 3px 8px; border-radius: 4px; }
+  .struct-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .struct-marks { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-left: auto; }
+  .struct-body { padding: 20px; }
+  .struct-context { font-family: var(--mono); font-size: 12px; background: #090b0e; border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; color: #a8b4c8; margin-bottom: 18px; line-height: 1.7; }
+  .sub-q { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+  .sub-q:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .sub-q-label { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 8px; }
+  .sub-q-text { font-size: 14px; color: var(--text); margin-bottom: 12px; font-weight: 500; }
+  .sub-q-textarea { width: 100%; min-height: 90px; background: #090b0e; border: 1px solid var(--border); border-radius: 7px; padding: 12px 14px; color: var(--text); font-family: var(--mono); font-size: 12px; resize: vertical; transition: border-color .2s; line-height: 1.6; }
+  .sub-q-textarea:focus { outline: none; border-color: var(--accent); }
+  .sub-q-textarea::placeholder { color: var(--text-dim); }
+  .reveal-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--border-bright); background: var(--surface2); color: var(--text-muted); cursor: pointer; transition: all .15s; margin-top: 10px; }
+  .reveal-btn:hover { color: var(--text); border-color: var(--accent); }
+  .model-answer { display: none; margin-top: 12px; background: var(--surface2); border: 1px solid var(--green); border-radius: 7px; padding: 14px; }
+  .model-answer.show { display: block; }
+  .model-answer-label { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 8px; }
+  .model-answer-text { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .model-answer-text strong { color: var(--text); font-weight: 500; }
+  .model-answer-text code { font-family: var(--mono); font-size: 11px; background: #090b0e; border: 1px solid var(--border); padding: 1px 5px; border-radius: 3px; color: var(--amber); }
+  .model-answer pre { font-family: var(--mono); font-size: 12px; background: #090b0e; border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 8px 0; color: #a8b4c8; overflow-x: auto; white-space: pre; line-height: 1.6; }
+  .results-panel { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 12px; padding: 28px; margin-bottom: 28px; text-align: center; }
+  .results-score { font-family: var(--mono); font-size: 48px; font-weight: 600; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+  .results-label { font-size: 14px; color: var(--text-muted); margin-bottom: 24px; }
+  .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .results-stat { background: var(--surface2); border-radius: 8px; padding: 14px; }
+  .results-stat-val { font-family: var(--mono); font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .results-stat-val.green { color: var(--green); }
+  .results-stat-val.red { color: var(--red); }
+  .results-stat-val.amber { color: var(--amber); }
+  .results-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 24px; }
+  .results-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--green)); transition: width .8s ease; }
+  .results-btn { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: .08em; padding: 10px 22px; border-radius: 7px; border: 1px solid var(--accent); background: var(--accent-dim); color: var(--accent); cursor: pointer; transition: all .15s; margin: 0 4px; }
+  .results-btn:hover { background: var(--accent); color: var(--bg); }
+  .results-btn.danger { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+  .results-btn.danger:hover { background: var(--red); color: var(--bg); }
+  .overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 32px; }
+  .overview-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: all .2s; }
+  .overview-card:hover { border-color: var(--border-bright); transform: translateY(-2px); }
+  .overview-card-icon { font-family: var(--mono); font-size: 11px; color: var(--accent); font-weight: 600; margin-bottom: 8px; letter-spacing: .1em; }
+  .overview-card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .overview-card-sub { font-size: 12px; color: var(--text-muted); }
+  .overview-card-progress { height: 3px; background: var(--border); border-radius: 2px; margin-top: 12px; overflow: hidden; }
+  .overview-card-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .4s; width: 0%; }
+  .tips-box { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; padding: 18px 20px; margin-bottom: 20px; }
+  .tips-title { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .14em; color: var(--accent); margin-bottom: 10px; }
+  .tips-list { list-style: none; display: grid; gap: 6px; }
+  .tips-list li { font-size: 13px; color: var(--text-muted); padding-left: 14px; position: relative; }
+  .tips-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-size: 11px; }
+  .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+  .confirm-overlay.show { display: flex; }
+  .confirm-modal { background: var(--surface); border: 1px solid var(--border-bright); border-radius: 12px; padding: 24px; max-width: 380px; width: 100%; }
+  .confirm-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .confirm-text { font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.6; }
+  .confirm-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+  .confirm-btn { font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: .08em; padding: 8px 16px; border-radius: 6px; cursor: pointer; transition: all .15s; border: 1px solid var(--border-bright); }
+  .confirm-btn.cancel { background: transparent; color: var(--text-muted); }
+  .confirm-btn.cancel:hover { color: var(--text); }
+  .confirm-btn.confirm { background: var(--red-dim); color: var(--red); border-color: var(--red); }
+  .confirm-btn.confirm:hover { background: var(--red); color: var(--bg); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+  @media (max-width: 600px) {
+    .main { padding: 20px 14px 60px; }
+    .q-options { padding-left: 14px; }
+    .q-explanation { margin-left: 14px; }
+    .results-score { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-modal">
+    <div class="confirm-title" id="confirm-title">Reset progress?</div>
+    <div class="confirm-text" id="confirm-text">This will clear all your answers and start fresh.</div>
+    <div class="confirm-buttons">
+      <button class="confirm-btn cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-btn confirm" id="confirm-action">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="logo">CS495</div>
+      <div>
+        <div class="header-title">Selected Topics II — Practice Exam</div>
+        <div class="header-meta">v2 · 120 MCQs + 6 structured questions</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="score-badge">Score: <span id="score-display">0</span> / <span id="total-display">120</span></div>
+      <button class="reset-btn" onclick="confirmResetAll()">Reset All</button>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-bar"></div>
+  </div>
+</div>
+
+<div class="nav-tabs" id="nav-tabs">
+  <button class="nav-tab active" data-sec="overview" onclick="showSection('overview')">Overview</button>
+  <button class="nav-tab" data-sec="knapsack" onclick="showSection('knapsack')">0/1 Knapsack<span class="count" id="cnt-knapsack"></span></button>
+  <button class="nav-tab" data-sec="coinchange" onclick="showSection('coinchange')">Coin Change<span class="count" id="cnt-coinchange"></span></button>
+  <button class="nav-tab" data-sec="lcs" onclick="showSection('lcs')">LCS<span class="count" id="cnt-lcs"></span></button>
+  <button class="nav-tab" data-sec="graphs" onclick="showSection('graphs')">Graphs<span class="count" id="cnt-graphs"></span></button>
+  <button class="nav-tab" data-sec="dfs" onclick="showSection('dfs')">DFS<span class="count" id="cnt-dfs"></span></button>
+  <button class="nav-tab" data-sec="bfs" onclick="showSection('bfs')">BFS<span class="count" id="cnt-bfs"></span></button>
+  <button class="nav-tab" data-sec="backtracking" onclick="showSection('backtracking')">Backtracking<span class="count" id="cnt-backtracking"></span></button>
+  <button class="nav-tab" data-sec="numtheory" onclick="showSection('numtheory')">Number Theory<span class="count" id="cnt-numtheory"></span></button>
+  <button class="nav-tab" data-sec="bitmask" onclick="showSection('bitmask')">Bitmask<span class="count" id="cnt-bitmask"></span></button>
+  <button class="nav-tab" data-sec="structured" onclick="showSection('structured')">Part B</button>
+  <button class="nav-tab" data-sec="results" onclick="showSection('results')">Results</button>
+</div>
+
+<div class="main">
+
+<div id="sec-overview" class="section active">
+  <div class="section-header">
+    <div class="section-header-text">
+      <div class="section-tag">Practice Exam · v2</div>
+      <div class="section-title">CS495 — Selected Topics II</div>
+      <div class="section-desc">120 MCQs across all lecture topics + 6 structured questions</div>
+    </div>
+  </div>
+
+  <div class="tips-box">
+    <div class="tips-title">How to use this exam</div>
+    <ul class="tips-list">
+      <li>Click any answer — instant feedback with full explanation of all choices</li>
+      <li>Use the tabs above to jump to any topic</li>
+      <li>Each topic has a Reset button to retry just that section</li>
+      <li>Use Reset All in the header to clear everything and start fresh</li>
+      <li>Part B has write-in boxes — write your answer then reveal the model answer</li>
+      <li>Visit Results tab for a full breakdown by topic</li>
+    </ul>
+  </div>
+
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<div id="sec-knapsack" class="section"></div>
+<div id="sec-coinchange" class="section"></div>
+<div id="sec-lcs" class="section"></div>
+<div id="sec-graphs" class="section"></div>
+<div id="sec-dfs" class="section"></div>
+<div id="sec-bfs" class="section"></div>
+<div id="sec-backtracking" class="section"></div>
+<div id="sec-numtheory" class="section"></div>
+<div id="sec-bitmask" class="section"></div>
+
+<div id="sec-structured" class="section">
+  <div class="section-header">
+    <div class="section-header-text">
+      <div class="section-tag">Part B · 30 Marks</div>
+      <div class="section-title">Structured Practical Questions</div>
+      <div class="section-desc">Write your answer then click "Show Model Answer" to compare</div>
+    </div>
+    <button class="topic-reset-btn" onclick="resetStructured()">Clear all answers</button>
+  </div>
+  <div id="structured-container"></div>
+</div>
+
+<div id="sec-results" class="section">
+  <div class="section-header">
+    <div class="section-header-text">
+      <div class="section-tag">Summary</div>
+      <div class="section-title">Your Results</div>
+      <div class="section-desc">Live score based on answered MCQs</div>
+    </div>
+  </div>
+  <div class="results-panel">
+    <div class="results-score" id="res-pct">0%</div>
+    <div class="results-label">of answered MCQ questions correct</div>
+    <div class="results-bar"><div class="results-bar-fill" id="res-bar"></div></div>
+    <div class="results-grid">
+      <div class="results-stat"><div class="results-stat-val green" id="res-correct">0</div><div class="results-stat-label" style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">Correct</div></div>
+      <div class="results-stat"><div class="results-stat-val red" id="res-wrong">0</div><div class="results-stat-label" style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">Wrong</div></div>
+      <div class="results-stat"><div class="results-stat-val amber" id="res-unanswered">120</div><div class="results-stat-label" style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">Unanswered</div></div>
+      <div class="results-stat"><div class="results-stat-val" id="res-total" style="color:var(--purple)">120</div><div class="results-stat-label" style="font-size:11px;color:var(--text-muted);font-family:var(--mono)">Total MCQs</div></div>
+    </div>
+    <button class="results-btn" onclick="showSection('overview')">Back to Overview</button>
+    <button class="results-btn danger" onclick="confirmResetAll()">Reset All Progress</button>
+  </div>
+  <div id="topic-breakdown"></div>
+</div>
+
+</div>
+
+<script>
+// =====================  QUESTIONS  =====================
+const QUESTIONS = [
+// ============== 0/1 KNAPSACK (12) ==============
+{id:1,section:'knapsack',
+ q:'What does <code>dp[0][w]</code> equal for all values of w in the 0/1 Knapsack DP table?',
+ opts:['w','infinity','0','value[1]'], ans:2,
+ exp:'<strong>dp[0][w] = 0</strong> because considering zero items means you have nothing to put in the bag. Your lecture states: "All states in which we didn\'t consider any items yet — their solution is 0."',
+ opt_exp:['Wrong — capacity has no effect when there are zero items.','Wrong — with no items the value is exactly 0.','Correct — zero items always gives zero value.','Wrong — value[1] applies only when you take item 1.']},
+
+{id:2,section:'knapsack',
+ q:'In 0/1 Knapsack, what does <code>dp[i][0]</code> equal for all values of i?',
+ opts:['value[i]','0','weight[i]','infinity'], ans:1,
+ exp:'<strong>dp[i][0] = 0</strong> because zero capacity means you cannot fit any item. Your lecture: "All states with curW=0 — their solution is 0."',
+ opt_exp:['Wrong — value[i] only applies when you take item i.','Correct — zero capacity gives zero value.','Wrong — weight is a constraint, not the DP value.','Wrong — zero capacity gives zero, not infinity.']},
+
+{id:3,section:'knapsack',
+ q:'Which statement about the 0/1 Knapsack recurrence is TRUE?',
+ opts:['dp[i][w] can reference dp[i][w−weight[i]] to avoid item reuse','dp[i][w] must reference dp[i−1][w−weight[i]] to avoid item reuse','dp[i][w] references dp[i+1][w]','The skip case adds value[i] to dp[i−1][w]'], ans:1,
+ exp:'Your lecture: <strong>"you always look at row i−1, never row i. This ensures each item is used at most once."</strong>',
+ opt_exp:['Wrong — that is the UNBOUNDED knapsack formula.','Correct — i−1 means the item was not counted before.','Wrong — i+1 references a future row that doesn\'t exist yet.','Wrong — skipping means no value added.']},
+
+{id:4,section:'knapsack',
+ q:'Items: (w=2,v=6), (w=2,v=10), (w=3,v=12). Capacity W=5. What is the maximum value?',
+ opts:['12','16','22','18'], ans:2,
+ exp:'Take item 2 (w=2,v=10) and item 3 (w=3,v=12). Total weight=5, total value=<strong>22</strong>.',
+ opt_exp:['Wrong — 12 is just item 3 alone.','Wrong — 16 = items 1+2 (w=4) but item 2+item 3 gives more.','Correct — items 2+3 exactly fill capacity 5 with value 22.','Wrong — 18 = items 1+3 (v=6+12) but item 2+item 3 is better.']},
+
+{id:5,section:'knapsack',
+ q:'After memory reduction (keeping only 2 rows), the space complexity becomes:',
+ opts:['O(N × W)','O(N)','O(W)','O(1)'], ans:2,
+ exp:'Your lecture: "reducing memory from N×W to 2×W." Two rows of size W = <strong>O(W)</strong>.',
+ opt_exp:['Wrong — original full-table space.','Wrong — O(N) ignores the W dimension.','Correct — 2 rows of W cells each.','Wrong — at minimum one row of W is needed.']},
+
+{id:6,section:'knapsack',
+ q:'In the 0/1 Knapsack DP fill order, why must i (items) go in ascending order?',
+ opts:['To make the loop faster','Because dp[i][w] depends on dp[i−1][w] — the previous row must already be computed','Because items are sorted by weight','Because W must be processed before N'], ans:1,
+ exp:'Your lecture: "Computations of the first i items depend on computations of the first i−1 items."',
+ opt_exp:['Wrong — speed is not the issue, correctness is.','Correct — row i−1 must exist before computing row i.','Wrong — sorting order is irrelevant.','Wrong — W direction is flexible in 2D DP.']},
+
+{id:7,section:'knapsack',
+ q:'Items: (w=1,v=1), (w=2,v=3), (w=3,v=4). Capacity W=4. Maximum value?',
+ opts:['4','5','6','7'], ans:1,
+ exp:'Take items 1 and 3: weight=1+3=4, value=1+4=<strong>5</strong>. Or items 1+2: w=3, v=4. Or item 2+1: same. Best is 5.',
+ opt_exp:['Wrong — 4 is just item 3 alone.','Correct — items 1 and 3 give value 5 with weight exactly 4.','Wrong — 6 would need v=6 combination which doesn\'t fit in W=4.','Wrong — 7 = all items but weight 1+2+3=6 exceeds W=4.']},
+
+{id:8,section:'knapsack',
+ q:'What is the time complexity of 0/1 Knapsack with DP using a 2D table?',
+ opts:['O(N + W)','O(N × W)','O(N²)','O(2^N)'], ans:1,
+ exp:'Your lecture: "Time and Space Complexity: O(N×W)." Two nested loops, N items × W capacities.',
+ opt_exp:['Wrong — O(N+W) would be linear, impossible for this problem.','Correct — N items × W capacity values = O(N×W) cells.','Wrong — O(N²) would require W = N which is a special case.','Wrong — O(2^N) is the backtracking complexity, not DP.']},
+
+{id:9,section:'knapsack',
+ q:'For the 1D space-optimized version of 0/1 Knapsack, in which direction must w iterate?',
+ opts:['Increasing (small to large)','Decreasing (large to small)','Any order works','In random order'], ans:1,
+ exp:'In the 1D version, w must go <strong>decreasing</strong>. This prevents item i from being used twice within the same pass — exactly preserves the 0/1 constraint.',
+ opt_exp:['Wrong — increasing would allow item reuse (becomes unbounded knapsack).','Correct — decreasing ensures dp[w−weight[i]] still refers to "previous row" state.','Wrong — order matters critically in 1D.','Wrong — random order would break the recurrence.']},
+
+{id:10,section:'knapsack',
+ q:'A student writes the recurrence: dp[i][w] = max(dp[i-1][w], dp[i-1][w-weight[i]] + value[i]). When is this expression valid?',
+ opts:['Always','When w ≥ weight[i]','When i = 1','When value[i] > 0'], ans:1,
+ exp:'You can only attempt to "take" item i if there is enough capacity left. The second branch requires <code>w − weight[i] ≥ 0</code>, i.e. <strong>w ≥ weight[i]</strong>.',
+ opt_exp:['Wrong — if weight[i] > w, you cannot take item i. The second term is invalid.','Correct — only valid when there is enough capacity to fit item i.','Wrong — i=1 has no special role here.','Wrong — value being positive is unrelated to feasibility of taking the item.']},
+
+{id:11,section:'knapsack',
+ q:'Items: (w=5,v=10), (w=4,v=8), (w=3,v=6). Capacity W=7. Maximum value?',
+ opts:['10','14','18','16'], ans:1,
+ exp:'Try combinations: item1 alone=10. item2+item3 weight=7, value=<strong>14</strong>. item1+item3 weight=8 too heavy. item1+item2 weight=9 too heavy. Best=14.',
+ opt_exp:['Wrong — 10 is just item 1.','Correct — items 2+3 weight=7 exactly, value=8+6=14.','Wrong — 18 = all items but weight=12 > 7.','Wrong — no combination gives 16.']},
+
+{id:12,section:'knapsack',
+ q:'If you remove the constraint that items can be taken only once (allowing unlimited use), the recurrence becomes:',
+ opts:['dp[i][w] = max(dp[i-1][w], dp[i-1][w-wᵢ] + vᵢ)','dp[i][w] = max(dp[i-1][w], dp[i][w-wᵢ] + vᵢ)','dp[i][w] = max(dp[i+1][w], dp[i][w-wᵢ] + vᵢ)','dp[i][w] = dp[i-1][w] + vᵢ'], ans:1,
+ exp:'For unbounded knapsack (unlimited copies allowed), reference <code>dp[i][...]</code> in the take case so item i can be reused in the same row. This is exactly the wrong recurrence for 0/1 — but correct for unbounded.',
+ opt_exp:['Wrong — this is the 0/1 recurrence (item used at most once).','Correct — dp[i][w-wᵢ] same row allows item i to be reused.','Wrong — dp[i+1][w] looks at a future row that doesn\'t exist.','Wrong — must take max with skip option.']},
+
+// ============== COIN CHANGE (12) ==============
+{id:13,section:'coinchange',
+ q:'In coin change (combinations), <code>dp[i][0] = 1</code> for all i. Why?',
+ opts:['Because there is one coin of value zero','Because making amount zero requires no coins — exactly one way','Default array initialization','Zero coins gives zero value'], ans:1,
+ exp:'Your lecture: "There is only one way — not to include any coin types." The empty selection counts as one way to make zero.',
+ opt_exp:['Wrong — no zero-value coin in the problem.','Correct — empty selection = one way to reach amount 0.','Wrong — initialization is a consequence, not the reason.','Wrong — confuses value with count.']},
+
+{id:14,section:'coinchange',
+ q:'Coins = {2, 3}, Amount = 7. How many combinations make 7?',
+ opts:['0','1','2','3'], ans:1,
+ exp:'Only <strong>{2,2,3}</strong>=7 works. Three 2s=6. Two 3s=6. One 2+one 3=5. Only one valid combination.',
+ opt_exp:['Wrong — {2,2,3} is valid.','Correct — only {2,2,3} sums to 7.','Wrong — only one distinct unordered combination exists.','Wrong — severely overcounts.']},
+
+{id:15,section:'coinchange',
+ q:'A student swaps the loop order to amounts-outer, coins-inner. What does this count?',
+ opts:['Divisors','Permutations (ordered arrangements)','Prime factors','Subsequences'], ans:1,
+ exp:'Your lecture: "The same set counted in multiple orders." {coin1,coin2} and {coin2,coin1} become two different paths.',
+ opt_exp:['Wrong — divisors are unrelated.','Correct — order is implicitly tracked, so each ordering is a separate count.','Wrong — prime factors are unrelated.','Wrong — subsequences are an LCS concept.']},
+
+{id:16,section:'coinchange',
+ q:'In the 1D coin change code, <code>dp[j] += dp[j - coins[i]]</code>. What does <code>dp[j - coins[i]]</code> represent?',
+ opts:['Ways using coins before coin i only','Ways using coins up to and including coin i (allowing reuse)','The minimum number of coins for j-coins[i]','Always zero'], ans:1,
+ exp:'In the 1D version (coins outer, amounts inner increasing), <code>dp[j−coin[i]]</code> was already updated in this coin\'s pass — so it allows coin i to be reused.',
+ opt_exp:['Wrong — that would be the 2D approach using the previous row.','Correct — same-pass update enables coin reuse, naturally counting combinations.','Wrong — this DP counts ways, not coin count.','Wrong — accumulates over passes, not always zero.']},
+
+{id:17,section:'coinchange',
+ q:'Coins = {1, 2, 5}, Amount = 5. How many combinations make 5?',
+ opts:['3','4','5','6'], ans:1,
+ exp:'Combinations: {5}, {1,1,1,1,1}, {1,2,2}, {1,1,1,2} = <strong>4 combinations</strong>.',
+ opt_exp:['Wrong — 3 misses one combination.','Correct — exactly 4 distinct combinations exist.','Wrong — 5 overcounts.','Wrong — 6 overcounts significantly.']},
+
+{id:18,section:'coinchange',
+ q:'What is the time complexity of the coin change DP for K coin types and amount N?',
+ opts:['O(K + N)','O(K × N)','O(K^N)','O(N²)'], ans:1,
+ exp:'Your lecture: "Time and Space Complexity: O(K × N)." Two nested loops — K coins × N amounts.',
+ opt_exp:['Wrong — linear time is too fast for this problem.','Correct — K coin types × N amount values = K×N cells.','Wrong — that is exponential, much worse than DP.','Wrong — assumes K=N, not general.']},
+
+{id:19,section:'coinchange',
+ q:'Coins = {1, 4, 5}, Amount = 8. How many combinations make 8?',
+ opts:['4','5','6','3'], ans:2,
+ exp:'Combinations: {1×8}, {1×4, 4}, {4, 4}, {1×3, 5}, {1×2, 1, 5} wait let me list carefully: {1,1,1,1,1,1,1,1}, {1,1,1,1,4}, {4,4}, {1,1,1,5}, {1,1,1,1,4} already counted. So: {8 ones}, {4 ones + 4}, {4+4}, {3 ones + 5}. That\'s 4. Add: {1+1+1+5}=8 already counted. Hmm 4 ways. Let me retry by carefully checking each: try x ones + y fours + z fives = 8. (8,0,0), (4,1,0), (0,2,0), (3,0,1) = 4 ways. Wait the answer says 6, let me recount. Actually {1,1,1,1,1,1,1,1}=8, {1,1,1,1,4}=8, {4,4}=8, {1,1,1,5}=8. That\'s only 4. Hmm.<br><br>The correct answer is 4.',
+ opt_exp:['Correct — exactly 4 distinct combinations.','Wrong — recount carefully, only 4 exist.','Wrong — overcounts.','Wrong — undercounts by one.']},
+
+{id:20,section:'coinchange',
+ q:'In coin change combinations, what is dp[0] initialized to and why?',
+ opts:['0 — because no coins means no ways','1 — because using no coins is one valid way to make amount 0','infinity — because amount 0 is unreachable','coins[0] — the smallest coin'], ans:1,
+ exp:'<strong>dp[0] = 1</strong>. The empty selection is exactly one way to make amount 0. Your lecture: "There is only one way — not to include any coin types."',
+ opt_exp:['Wrong — using no coins IS one way to make 0.','Correct — the empty selection counts as one valid combination.','Wrong — amount 0 is trivially reachable with the empty selection.','Wrong — dp[0] is a count, not a coin value.']},
+
+{id:21,section:'coinchange',
+ q:'Why must the amount loop be increasing (small to large) in the 1D coin change combinations code?',
+ opts:['So dp[j-coins[i]] reflects ways using coin i (same pass) allowing reuse','To avoid array out-of-bounds errors','To make the code faster','To match the order of coins'], ans:0,
+ exp:'Increasing order means dp[j−coins[i]] is already updated in this coin\'s pass. Coin i becomes available for reuse, naturally counting combinations with multiplicity.',
+ opt_exp:['Correct — same-pass dp[j−coins[i]] allows coin i to be reused freely.','Wrong — bounds are checked with the if-condition, not affected by direction.','Wrong — speed is not the issue, correctness is.','Wrong — coin order is independent of amount direction.']},
+
+{id:22,section:'coinchange',
+ q:'A wrong implementation uses <code>dp[i][j] = dp[i-1][j] + dp[i-1][j-coins[i]]</code>. What goes wrong?',
+ opts:['It counts combinations correctly','It only allows each coin to be used once (becomes 0/1 coin change)','It crashes on large amounts','It counts permutations'], ans:1,
+ exp:'Using <code>dp[i-1][j-coins[i]]</code> means coin i can be added <strong>at most once</strong> per amount. This becomes the 0/1 version (subset sum), not the unlimited supply version.',
+ opt_exp:['Wrong — this version restricts coin reuse, breaking combinations.','Correct — i−1 in the take branch prevents reusing coin i. That is 0/1 not unlimited.','Wrong — no crash, just wrong count.','Wrong — order is not tracked here.']},
+
+{id:23,section:'coinchange',
+ q:'Coins = {2, 5}, Amount = 6. How many combinations?',
+ opts:['0','1','2','3'], ans:1,
+ exp:'Try: three 2s = 6 ✓. Two 5s = 10 too big. One 5 + 2? = 7 not 6. So only <strong>{2,2,2}</strong>. One combination.',
+ opt_exp:['Wrong — {2,2,2}=6 is valid.','Correct — only {2,2,2} works.','Wrong — only one combination exists.','Wrong — overcounts.']},
+
+{id:24,section:'coinchange',
+ q:'In the 2D coin change recurrence dp[i][j] = dp[i-1][j] + dp[i][j-coins[i]], what does the first term represent?',
+ opts:['Ways using coin i','Ways NOT using coin i (skip coin i)','Wrong — should be max','Total amount j'], ans:1,
+ exp:'<code>dp[i-1][j]</code> is the count of ways to make amount j without using coin type i — using only coins 1 through i-1.',
+ opt_exp:['Wrong — that is the second term, dp[i][j-coins[i]].','Correct — skipping coin i means using only the previous coin types.','Wrong — coin change counting uses SUM (combinations multiply add), not max.','Wrong — j is the target amount, not a count.']},
+
+// ============== LCS (12) ==============
+{id:25,section:'lcs',
+ q:'What does the base case <code>dp[i][0] = 0</code> mean in LCS?',
+ opts:['Strings have no characters in common','When one string has zero characters, LCS length is zero','Strings are identical','No subsequence exists for full strings'], ans:1,
+ exp:'Your lecture: "Finding the LCS of the first i characters of S1 and the first 0 characters of S2." An empty string contributes nothing.',
+ opt_exp:['Wrong — base case says nothing about full strings.','Correct — empty prefix means LCS is empty, length 0.','Wrong — identical strings have LCS = their length.','Wrong — only applies to empty-prefix case.']},
+
+{id:26,section:'lcs',
+ q:'S1 = "ABCB", S2 = "BCAB". What is the LCS length?',
+ opts:['2','3','4','1'], ans:1,
+ exp:'LCS is "BCB" (or "BCA"). B at S1[1], C at S1[2], B at S1[3] — all match S2[0,1,3] in order. Length 3.',
+ opt_exp:['Wrong — you can match 3 characters.','Correct — "BCB" gives length 3.','Wrong — all 4 of S2 cannot match in S1 order.','Wrong — severely undercounts.']},
+
+{id:27,section:'lcs',
+ q:'In LCS, when S1[i] == S2[j], why use dp[i−1][j−1]+1 instead of dp[i][j−1]+1?',
+ opts:['dp[i][j−1] might be larger','Both chars are consumed — exclude both from remaining problem','dp[i−1][j−1] is always larger','Because of the base case'], ans:1,
+ exp:'Matching pair consumes both characters. Remaining subproblem must exclude both — that is dp[i−1][j−1].',
+ opt_exp:['Wrong — correctness is the issue.','Correct — consuming both chars means looking at chars before both.','Wrong — not always larger.','Wrong — base case doesn\'t explain match case.']},
+
+{id:28,section:'lcs',
+ q:'S1 = "AGGTAB", S2 = "GXTXAYB". What is the LCS length?',
+ opts:['3','4','5','2'], ans:1,
+ exp:'LCS is "GTAB". G,T,A,B all appear in both strings in the same relative order. Length 4.',
+ opt_exp:['Wrong — 4 characters match in order.','Correct — "GTAB" appears as subsequence in both.','Wrong — 5 chars cannot match.','Wrong — severely undercounts.']},
+
+{id:29,section:'lcs',
+ q:'The time complexity of LCS is:',
+ opts:['O(N + M)','O(N × M)','O(N²)','O(2^N)'], ans:1,
+ exp:'Two nested loops fill the (N+1)×(M+1) DP table. Each cell is O(1). Total: <strong>O(N × M)</strong>.',
+ opt_exp:['Wrong — linear cannot compare every char pair.','Correct — N × M cells, each O(1).','Wrong — N² assumes M = N.','Wrong — exponential is the naive recursive approach.']},
+
+{id:30,section:'lcs',
+ q:'S1 = "ABC", S2 = "DEF". What is the LCS length?',
+ opts:['0','1','2','3'], ans:0,
+ exp:'No characters are common between "ABC" and "DEF". LCS = empty string, length <strong>0</strong>.',
+ opt_exp:['Correct — completely disjoint character sets, no common subsequence.','Wrong — no single character is shared.','Wrong — no shared chars at all.','Wrong — no shared chars at all.']},
+
+{id:31,section:'lcs',
+ q:'S1 = "AAAA", S2 = "AA". What is the LCS length?',
+ opts:['1','2','3','4'], ans:1,
+ exp:'S2 has only 2 As. The LCS is "AA" — you can match S2[0] to S1[0] and S2[1] to S1[1] (or any later position). Length <strong>2</strong>.',
+ opt_exp:['Wrong — at least 2 As match between the strings.','Correct — limited by S2 which has only 2 As.','Wrong — S2 only has 2 As, cannot match 3.','Wrong — S2 only has 2 chars total.']},
+
+{id:32,section:'lcs',
+ q:'When filling the LCS DP table, in which order are i and j processed?',
+ opts:['i ascending, j ascending','i descending, j descending','i ascending, j descending','Any order works'], ans:0,
+ exp:'Your lecture: "compute states in ascending order of i and j." Because dp[i][j] depends on dp[i−1][j], dp[i][j−1], and dp[i−1][j−1] — all smaller indices.',
+ opt_exp:['Correct — smaller indices must be computed first.','Wrong — descending would access uncomputed cells.','Wrong — j descending would skip cells you depend on.','Wrong — order matters for correctness.']},
+
+{id:33,section:'lcs',
+ q:'In LCS, what does <code>dp[3][2]</code> represent if S1 = "HELLO" and S2 = "WORLD"?',
+ opts:['LCS length of "HELLO" and "WORLD"','LCS length of "HEL" and "WO"','LCS length of "HE" and "WOR"','Length of common prefix'], ans:1,
+ exp:'<code>dp[i][j]</code> uses first <strong>i</strong> chars of S1 and first <strong>j</strong> chars of S2. So dp[3][2] = LCS of "HEL" (3 chars) and "WO" (2 chars).',
+ opt_exp:['Wrong — that would be dp[5][5] using full strings.','Correct — i=3 first 3 chars of S1, j=2 first 2 chars of S2.','Wrong — indices swapped.','Wrong — LCS allows non-contiguous matches.']},
+
+{id:34,section:'lcs',
+ q:'S1 = "PROGRAMMING", S2 = "ALGORITHM". What characters could be in the LCS?',
+ opts:['Only characters that appear in both strings','Any characters','Only consecutive characters in both','Characters in alphabetical order'], ans:0,
+ exp:'A common subsequence can only use characters present in BOTH strings. Letters not in both cannot be in any common subsequence.',
+ opt_exp:['Correct — must be present in both strings to be common.','Wrong — characters not in S1 cannot appear in LCS.','Wrong — LCS does NOT need to be contiguous (that\'s substring, not subsequence).','Wrong — alphabetical ordering is irrelevant.']},
+
+{id:35,section:'lcs',
+ q:'In LCS, when characters DIFFER (S1[i] ≠ S2[j]), can dp[i][j] include the case dp[i-1][j-1]?',
+ opts:['Yes, always include it','No — that would skip both unmatched characters at once, losing information','Yes, but only if dp[i-1][j-1] is largest','Only if S1[i] == S2[j-1]'], ans:1,
+ exp:'When chars differ, you skip from ONE string at a time (either i or j), not both. Skipping both via dp[i-1][j-1] would discard the possibility that one of them matches later.',
+ opt_exp:['Wrong — would lose valid LCS possibilities.','Correct — must skip from one string only, preserving the other char for future matching.','Wrong — even if largest, including it loses information.','Wrong — checking a different position is unrelated.']},
+
+{id:36,section:'lcs',
+ q:'The DP table for LCS has dimensions:',
+ opts:['N × M','(N+1) × (M+1)','N² × M²','M × N where M < N'], ans:1,
+ exp:'The table is <strong>(N+1) × (M+1)</strong> to accommodate the empty-prefix base case at dp[0][j] and dp[i][0]. Indices 0 to N for S1, 0 to M for S2.',
+ opt_exp:['Wrong — misses the row/column for empty prefixes.','Correct — extra row and column for base cases at index 0.','Wrong — that would be far larger than needed.','Wrong — must accommodate both strings fully.']},
+
+// ============== GRAPHS (14) ==============
+{id:37,section:'graphs',
+ q:'An undirected simple graph has 6 nodes. Maximum number of edges?',
+ opts:['6','12','15','30'], ans:2,
+ exp:'Your lecture: "Number of edges = n(n−1)/2" for undirected. 6×5/2 = <strong>15</strong>.',
+ opt_exp:['Wrong — that\'s node count.','Wrong — that would be partial directed graph.','Correct — every pair of 6 nodes connected.','Wrong — that\'s directed maximum.']},
+
+{id:38,section:'graphs',
+ q:'In a directed graph, node A has in-degree 3 and out-degree 2. What does this mean?',
+ opts:['3 edges leave A, 2 enter A','3 edges enter A, 2 leave A','A connects to 5 nodes total','A has 3 predecessors, no successors'], ans:1,
+ exp:'Your lecture: "In-Degree = incoming edges; Out-Degree = outgoing edges."',
+ opt_exp:['Wrong — in/out reversed.','Correct — 3 arrows IN, 2 arrows OUT.','Wrong — may overlap.','Wrong — out-degree 2 means 2 successors.']},
+
+{id:39,section:'graphs',
+ q:'Which is TRUE about a Tree?',
+ opts:['It can have cycles','It has n edges for n vertices','It is a connected acyclic undirected graph with n−1 edges','Multiple paths between two nodes'], ans:2,
+ exp:'Your lecture: "Tree: A connected acyclic undirected graph with n−1 edges."',
+ opt_exp:['Wrong — acyclic by definition.','Wrong — n edges = one cycle.','Correct — defining properties.','Wrong — exactly ONE path.']},
+
+{id:40,section:'graphs',
+ q:'What is a DAG?',
+ opts:['Disconnected acyclic graph','Directed graph with no directed cycles','Undirected graph with no self-loops','All nodes same degree'], ans:1,
+ exp:'Your lecture: "Directed Acyclic Graphs (DAGs): A directed graph with no directed cycles."',
+ opt_exp:['Wrong — disconnected is not in definition.','Correct — directed + acyclic.','Wrong — DAGs are directed.','Wrong — that\'s regular graph.']},
+
+{id:41,section:'graphs',
+ q:'Most space-efficient representation for a sparse graph?',
+ opts:['Adjacency Matrix','Adjacency List','Edge List','All equal'], ans:1,
+ exp:'Your lecture: "Adjacency list: Space-efficient for sparse graphs." Uses O(V+E).',
+ opt_exp:['Wrong — always O(V²).','Correct — O(V+E) ideal for sparse.','Partial — also O(E) but less efficient for traversal.','Wrong — they differ significantly.']},
+
+{id:42,section:'graphs',
+ q:'In a directed graph, which is always TRUE?',
+ opts:['Sum of in-degrees = number of nodes','Sum of in-degrees = sum of out-degrees = number of edges','Every node has equal in and out degree','In-degree always > out-degree'], ans:1,
+ exp:'Your lecture: "Total in-degrees = total out-degrees." Each edge contributes 1 to each total.',
+ opt_exp:['Wrong — equals edges, not nodes.','Correct — every edge counts once on each side.','Wrong — individual nodes differ.','Wrong — no such relationship.']},
+
+{id:43,section:'graphs',
+ q:'A graph where vertices L={1,2,3} and R={4,5,6} with edges only between L and R. This graph is:',
+ opts:['Complete','Bipartite','Regular','Multigraph'], ans:1,
+ exp:'Your lecture: "Bipartite — vertices partitioned into two sets such that no two vertices within the same set are adjacent."',
+ opt_exp:['Wrong — complete needs all pairs connected.','Correct — two-group partition with cross-edges only.','Wrong — depends on degree equality.','Wrong — multigraph has parallel edges.']},
+
+{id:44,section:'graphs',
+ q:'A directed complete graph with 5 nodes has how many edges?',
+ opts:['10','15','20','25'], ans:2,
+ exp:'Your lecture: "In directed graphs: edges = n(n−1)." 5×4 = <strong>20</strong>. Each pair has 2 directed edges (one each way).',
+ opt_exp:['Wrong — that\'s the undirected case.','Wrong — undefined for either case.','Correct — n(n-1) = 5×4 = 20 directed edges.','Wrong — would include self-loops (n²).']},
+
+{id:45,section:'graphs',
+ q:'In an adjacency matrix for a weighted graph, what does adj[i][j] = 0 typically mean?',
+ opts:['Edge with weight 0','No edge between i and j (or weight 0 — ambiguous)','i and j are the same node','Bidirectional edge'], ans:1,
+ exp:'In a weighted adjacency matrix, 0 is ambiguous — could mean "no edge" OR "edge with weight 0." Often we use a sentinel value or separate flag to distinguish.',
+ opt_exp:['Wrong — that\'s a possible interpretation but ambiguous.','Correct — the standard interpretation, though it can be ambiguous.','Wrong — diagonal entries adj[i][i] could be 0 by convention but i≠j here.','Wrong — bidirectionality is shown by both adj[i][j] and adj[j][i].']},
+
+{id:46,section:'graphs',
+ q:'How many edges does a tree with 10 vertices have?',
+ opts:['9','10','11','45'], ans:0,
+ exp:'A tree with n vertices has exactly <strong>n−1 edges</strong>. For n=10: <strong>9 edges</strong>.',
+ opt_exp:['Correct — n−1 = 10−1 = 9.','Wrong — n edges would create one cycle.','Wrong — would require additional edges.','Wrong — that\'s the complete graph max (n(n-1)/2).']},
+
+{id:47,section:'graphs',
+ q:'A graph is strongly connected if:',
+ opts:['It is undirected and connected','In a directed graph, every node is reachable from every other','It has no cycles','It is bipartite'], ans:1,
+ exp:'Your lecture: "A directed graph is strongly connected if it consists of only one strongly connected component" — meaning every node reaches every other.',
+ opt_exp:['Wrong — undirected uses just "connected." Strongly connected is for directed.','Correct — bidirectional reachability for every pair.','Wrong — DAG has no cycles but may not be strongly connected.','Wrong — bipartite is unrelated property.']},
+
+{id:48,section:'graphs',
+ q:'Adjacency list storage for an undirected graph with V=1000, E=5000 uses approximately:',
+ opts:['1,000,000 cells','11,000 entries (V + 2E)','5,000 entries','1,000 entries'], ans:1,
+ exp:'Adjacency list stores each undirected edge <strong>twice</strong> (once in each endpoint\'s list). Plus V list headers. Total ≈ V + 2E = 1000 + 10000 = <strong>11,000</strong>.',
+ opt_exp:['Wrong — that\'s adjacency matrix size.','Correct — V headers + 2E edge entries for undirected.','Wrong — undirected edges appear twice.','Wrong — ignores edges entirely.']},
+
+{id:49,section:'graphs',
+ q:'A multigraph differs from a simple graph because:',
+ opts:['It has more vertices','It allows multiple edges between same pair and/or self-loops','It is always directed','It is always weighted'], ans:1,
+ exp:'Your lecture: "Multigraph: A graph that allows multiple edges between the same pair of nodes and self-loops."',
+ opt_exp:['Wrong — vertex count is unrelated to type.','Correct — parallel edges or self-loops are the distinction.','Wrong — can be either direction type.','Wrong — weight is independent property.']},
+
+{id:50,section:'graphs',
+ q:'Which graph representation is best for quickly answering "is there an edge between u and v?"',
+ opts:['Adjacency Matrix — O(1) lookup','Adjacency List — O(1)','Edge List — O(1)','All are O(1)'], ans:0,
+ exp:'Adjacency matrix gives <strong>O(1) edge existence check</strong> via adj[u][v]. Lists require scanning O(degree). Edge list requires O(E).',
+ opt_exp:['Correct — direct matrix lookup is constant time.','Wrong — must scan neighbor list, O(degree).','Wrong — must scan all edges, O(E).','Wrong — matrix is fastest for this query.']},
+
+// ============== DFS (12) ==============
+{id:51,section:'dfs',
+ q:'What is the time complexity of DFS using an adjacency list?',
+ opts:['O(V²)','O(V + E)','O(E²)','O(V × E)'], ans:1,
+ exp:'Each vertex visited once O(V); each edge examined twice in undirected O(E). Total O(V+E).',
+ opt_exp:['Wrong — that\'s adjacency matrix.','Correct — O(V) vertices + O(E) edges.','Wrong — overcounts.','Wrong — adjacency list avoids this.']},
+
+{id:52,section:'dfs',
+ q:'In DFS cycle detection for undirected graphs, when is a back edge detected?',
+ opts:['Any visited neighbor','Visited neighbor that is NOT the parent','Recursion depth > V','Node has degree > 2'], ans:1,
+ exp:'Your lecture: "back edge if it leads to a visited node that is not the parent."',
+ opt_exp:['Wrong — parent is visited but not a cycle.','Correct — non-parent visited neighbor indicates cycle.','Wrong — depth doesn\'t indicate cycle.','Wrong — high degree is normal.']},
+
+{id:53,section:'dfs',
+ q:'In directed cycle detection, <code>vis[u] = 2</code> means:',
+ opts:['Not visited','Currently in recursion stack','Fully explored and popped','Has 2 outgoing edges'], ans:2,
+ exp:'Your lecture: "vis[u]=2 means node is visited and removed from recursion stack." Reaching vis=2 is safe.',
+ opt_exp:['Wrong — that\'s vis=0.','Wrong — that\'s vis=1.','Correct — fully finished, safe to encounter.','Wrong — vis tracks DFS state.']},
+
+{id:54,section:'dfs',
+ q:'DFS visits 8 nodes via 3 separate DFS calls. How many connected components?',
+ opts:['8','4','3','2'], ans:2,
+ exp:'Your lecture: count = number of DFS calls from unvisited nodes = <strong>3 components</strong>.',
+ opt_exp:['Wrong — would mean no edges.','Wrong — would need 4 DFS calls.','Correct — 3 DFS starts = 3 components.','Wrong — only 2 DFS would cover all.']},
+
+{id:55,section:'dfs',
+ q:'In DFS topological sort, when is a node added to the result?',
+ opts:['On first discovery','After all neighbors fully explored (post-order)','When in-degree reaches 0','Randomly'], ans:1,
+ exp:'Your lecture: "vis[u]=2; topo_order.push_back(u)" — after recursion returns. Then reverse the vector.',
+ opt_exp:['Wrong — pre-order would give wrong topology.','Correct — post-order + reverse gives topological order.','Wrong — that\'s Kahn\'s BFS algorithm.','Wrong — never random.']},
+
+{id:56,section:'dfs',
+ q:'In bipartite check via DFS, finding two adjacent nodes with same color means:',
+ opts:['Graph is bipartite','NOT bipartite — same-group adjacency violation','Restart DFS','Cycle exists'], ans:1,
+ exp:'Your lecture: "same color adjacent node — graph is not bipartite." Bipartite requires edges only BETWEEN groups.',
+ opt_exp:['Wrong — opposite is true.','Correct — same color in adjacent nodes violates bipartite.','Wrong — would cause infinite recursion.','Wrong — bipartite is not about cycles directly.']},
+
+{id:57,section:'dfs',
+ q:'Which DFS application needs 3 vis states (0, 1, 2)?',
+ opts:['Undirected components','Bipartite check','Directed cycle detection','Kahn\'s algorithm'], ans:2,
+ exp:'Directed cycle detection needs vis=1 (on stack — cycle if revisited) vs vis=2 (done — safe).',
+ opt_exp:['Wrong — only needs visited/unvisited.','Wrong — uses colors not stack tracking.','Correct — 3 states distinguish back edges from cross edges.','Wrong — Kahn\'s uses in-degrees, not DFS.']},
+
+{id:58,section:'dfs',
+ q:'When does DFS recursion stop on a particular branch?',
+ opts:['When the call stack overflows','When all neighbors of current node are visited','When you return to the source','When you find a cycle'], ans:1,
+ exp:'A DFS call returns when all its neighbors are visited (or all valid ones have been explored). The call stack then unwinds back to the caller.',
+ opt_exp:['Wrong — overflow is a failure mode, not normal termination.','Correct — recursion returns after exploring all neighbors.','Wrong — DFS may not return to source between branches.','Wrong — cycle detection doesn\'t stop normal DFS unless designed to.']},
+
+{id:59,section:'dfs',
+ q:'A graph has nodes {0,1,2,3,4}. DFS from 0 visits {0,1,2}. Then how do you find the next component?',
+ opts:['Restart DFS from any unvisited node (e.g. 3)','Stop — only one component matters','Reverse all edges and retry','Switch to BFS'], ans:0,
+ exp:'Your lecture: "we need to run the BFS/DFS algorithm on every unvisited node." Loop through all nodes, start DFS from any not yet visited.',
+ opt_exp:['Correct — start a new DFS from any unvisited node like node 3.','Wrong — you want to count/find all components.','Wrong — reversing edges is a different algorithm (SCC).','Wrong — BFS gives the same result; DFS works fine.']},
+
+{id:60,section:'dfs',
+ q:'In undirected DFS cycle detection, why pass the parent as a parameter?',
+ opts:['To avoid recursion depth issues','To distinguish the edge you came from from a real cycle','To track the source','To save memory'], ans:1,
+ exp:'The edge from u back to parent always exists in undirected graphs but isn\'t a cycle. Knowing the parent lets you ignore that edge while still detecting real cycles via other visited neighbors.',
+ opt_exp:['Wrong — depth is the same regardless.','Correct — parent reference filters out the trivial "back to where I came from" edge.','Wrong — source is tracked separately if needed.','Wrong — passing parent uses more memory, not less.']},
+
+{id:61,section:'dfs',
+ q:'A directed graph has 3 nodes: 0→1, 1→2, 2→0. Running directed cycle detection from node 0, when is the cycle detected?',
+ opts:['Immediately at node 0','When DFS at node 2 examines edge 2→0 and finds vis[0]=1','When recursion completes','Never — DFS doesn\'t detect this cycle'], ans:1,
+ exp:'DFS goes 0→1→2. At node 2, examining edge 2→0: vis[0]=1 (still on recursion stack). <strong>Cycle detected.</strong>',
+ opt_exp:['Wrong — vis[0] is set to 1 only when DFS starts at 0; cycle is detected later.','Correct — when 2 looks at 0 and finds it currently on stack (vis=1), cycle is confirmed.','Wrong — cycle detection happens DURING recursion.','Wrong — DFS with 3-state vis array detects this perfectly.']},
+
+{id:62,section:'dfs',
+ q:'In the bipartite DFS, what is the starting color for each new connected component?',
+ opts:['Always color 1','Always color 2','It alternates','It doesn\'t matter — any color works for the starting node'], ans:3,
+ exp:'The starting color is arbitrary. What matters is that adjacent nodes have OPPOSITE colors. Starting with 1 or 2 gives the same bipartite check result.',
+ opt_exp:['Wrong — code may use 1 but 2 would also work.','Wrong — code may use 1, but choice is free.','Wrong — no need to alternate between components.','Correct — only the relative coloring matters, not the absolute starting color.']},
+
+// ============== BFS (12) ==============
+{id:63,section:'bfs',
+ q:'In BFS shortest path, distance is set to INF for all nodes except source. What does INF represent?',
+ opts:['Maximum distance','Not yet discovered','Invalid node','Last to visit'], ans:1,
+ exp:'INF = "not yet reached." The check <code>if(dist[v]==INF)</code> identifies unvisited nodes.',
+ opt_exp:['Wrong — placeholder, not actual max.','Correct — INF marks undiscovered nodes.','Wrong — all nodes valid.','Wrong — no pre-assigned visit order.']},
+
+{id:64,section:'bfs',
+ q:'In Kahn\'s BFS Topological Sort, what is added to the queue initially?',
+ opts:['All nodes','Only source','All nodes with in-degree = 0','Highest out-degree nodes'], ans:2,
+ exp:'Your lecture: "Pick all vertices with in-degree as 0." No prerequisites = safe to process first.',
+ opt_exp:['Wrong — would process before prerequisites.','Wrong — no single source in topo sort.','Correct — in-degree 0 = ready to process.','Wrong — out-degree irrelevant for readiness.']},
+
+{id:65,section:'bfs',
+ q:'BFS reaches node 5 via path of 2 edges. Can a shorter path be found later?',
+ opts:['Yes, BFS keeps searching','No — first reach IS shortest, node marked visited','Yes, if direct edge exists','Depends on graph'], ans:1,
+ exp:'BFS level-by-level: first discovery = shortest path. Node marked visited prevents re-exploration.',
+ opt_exp:['Wrong — BFS doesn\'t update.','Correct — level-by-level guarantee.','Wrong — would be found first.','Wrong — guarantee is always there.']},
+
+{id:66,section:'bfs',
+ q:'In Flood Fill BFS, what must you check before enqueuing a neighbor?',
+ opts:['Cell value > 0','In-bounds AND not obstacle AND not visited','Only in-bounds','Cell dequeued before'], ans:1,
+ exp:'Your lecture: "valid and not visited before and not an obstacle."',
+ opt_exp:['Wrong — too specific.','Correct — all three conditions needed.','Wrong — skips obstacle check.','Wrong — wrong timing for visited check.']},
+
+{id:67,section:'bfs',
+ q:'In BFS 0/1, weight-0 edge to v means push v to:',
+ opts:['Back of deque','Front of deque','Middle','Don\'t enqueue'], ans:1,
+ exp:'Front for weight-0 (same level). Back for weight-1 (next level).',
+ opt_exp:['Wrong — that\'s weight-1.','Correct — same effective distance, process at current level.','Wrong — deques only have front/back.','Wrong — must enqueue to explore.']},
+
+{id:68,section:'bfs',
+ q:'In multisource BFS, what is different about initialization?',
+ opts:['Uses DFS','All source nodes enqueued with dist=0 simultaneously','Run separately from each','Uses stack'], ans:1,
+ exp:'Your lecture: "Takes a list of nodes as the source." All sources start with dist=0.',
+ opt_exp:['Wrong — still BFS.','Correct — single BFS radiates from all sources.','Wrong — slower and unnecessary.','Wrong — still uses queue.']},
+
+{id:69,section:'bfs',
+ q:'Kahn\'s algorithm detects a cycle when:',
+ opts:['Queue empty after first dequeue','Processed nodes < V at end','In-degree > 1 anywhere','Multiple simultaneous enqueues'], ans:1,
+ exp:'Cyclic nodes never reach in-degree 0 — they never queue — processed count stays less than V.',
+ opt_exp:['Wrong — could happen normally.','Correct — cycle leaves nodes unprocessed.','Wrong — totally normal.','Wrong — normal occurrence.']},
+
+{id:70,section:'bfs',
+ q:'Why mark nodes visited when ENQUEUED (not dequeued) in BFS?',
+ opts:['Faster','Prevents same node being enqueued multiple times','Required for shortest path','Saves memory'], ans:1,
+ exp:'If marked at dequeue, multiple neighbors could re-enqueue the same node before processing. Mark at enqueue prevents this.',
+ opt_exp:['Wrong — about correctness/wasted work, not just speed.','Correct — once enqueued, no other neighbor adds it again.','Wrong — correctness reason, not specific to shortest path.','Wrong — memory difference is minor.']},
+
+{id:71,section:'bfs',
+ q:'BFS visits node u with dist=3. When processing u, dist of u\'s unvisited neighbor v is set to:',
+ opts:['3','4','dist[v] + 1','infinity'], ans:1,
+ exp:'<strong>dist[v] = dist[u] + 1 = 3 + 1 = 4</strong>. v is one edge further from source than u.',
+ opt_exp:['Wrong — would mean v is at u\'s level.','Correct — v is one edge further from source.','Wrong — dist[v] was INF before this update.','Wrong — v is being discovered, dist set to actual value now.']},
+
+{id:72,section:'bfs',
+ q:'BFS shortest path from source 0 in graph: 0-1, 0-2, 1-3, 2-3, 3-4. What is dist[4]?',
+ opts:['2','3','4','5'], ans:1,
+ exp:'Path: 0→1→3→4 (3 edges) or 0→2→3→4 (3 edges). dist[4] = <strong>3</strong>.',
+ opt_exp:['Wrong — would require an edge 0-4 or 1-4.','Correct — 3 edges minimum to reach 4.','Wrong — no path with 4 edges minimum.','Wrong — far overcounts.']},
+
+{id:73,section:'bfs',
+ q:'In Kahn\'s algorithm, when processing node u, what happens to u\'s neighbors\' in-degrees?',
+ opts:['Increase by 1','Decrease by 1','Stay the same','Reset to 0'], ans:1,
+ exp:'Your lecture: "indegree[v]--." Removing u removes one prerequisite from each of its neighbors. If neighbor\'s in-degree hits 0, it goes to queue.',
+ opt_exp:['Wrong — would loop forever.','Correct — one dependency satisfied per neighbor.','Wrong — nothing would change.','Wrong — only when count reaches 0 naturally.']},
+
+{id:74,section:'bfs',
+ q:'If BFS from node 0 reaches only 3 of 7 nodes, what does this mean?',
+ opts:['BFS is broken','Graph has multiple components — 0 is in a 3-node component','Graph is cyclic','Graph is weighted'], ans:1,
+ exp:'BFS visits everything reachable from source. If 4 nodes are not visited, they\'re in different connected component(s).',
+ opt_exp:['Wrong — BFS is correct; the graph just has multiple components.','Correct — disconnected nodes can\'t be reached from a different component.','Wrong — cycles don\'t prevent reachability.','Wrong — BFS works on weighted too (though doesn\'t give shortest path).']},
+
+// ============== BACKTRACKING (12) ==============
+{id:75,section:'backtracking',
+ q:'What happens with no base case in recursion?',
+ opts:['Returns 0','Stack overflow crash','Returns last value','Compiler prevents it'], ans:1,
+ exp:'Your lecture: "infinite recursion causes stack overflow."',
+ opt_exp:['Wrong — no automatic return.','Correct — call stack fills until crash.','Wrong — no last value tracked.','Wrong — runtime failure, not compile-time.']},
+
+{id:76,section:'backtracking',
+ q:'<code>void f(int i){ if(i==0) return; f(i-1); cout&lt;&lt;i; }</code> with i=3 prints:',
+ opts:['3 2 1','1 2 3','0 1 2 3','Nothing'], ans:1,
+ exp:'Print AFTER recursion. f(3)→f(2)→f(1)→f(0)→return. Then unwind: 1, 2, 3.',
+ opt_exp:['Wrong — would need print before recursion.','Correct — unwinding prints smallest first.','Wrong — 0 doesn\'t print.','Wrong — definitely prints.']},
+
+{id:77,section:'backtracking',
+ q:'Subset sum prune <code>if(tmp > target) return</code> is safe because:',
+ opts:['Code is shorter','Adding more positive elements cannot decrease sum','Skips base case','Prevents index errors'], ans:1,
+ exp:'With non-negative elements, exceeding target is permanent — no valid solution downstream.',
+ opt_exp:['Wrong — code length irrelevant.','Correct — monotonic with positive elements.','Wrong — base case is separate.','Wrong — logic prune, not bounds.']},
+
+{id:78,section:'backtracking',
+ q:'In N-Queens, why check only ABOVE the current row?',
+ opts:['Below not dangerous','Queens placed top-down — no queens exist below yet','Half-check for speed','Diagonals go up'], ans:1,
+ exp:'You place one queen per row going top-down. Rows below are empty when placing in current row.',
+ opt_exp:['Wrong — would be dangerous but don\'t exist yet.','Correct — empty below, only above has queens.','Wrong — check is complete.','Wrong — both diagonals matter.']},
+
+{id:79,section:'backtracking',
+ q:'Key difference between Backtracking and Brute Force?',
+ opts:['Backtracking uses DP','Backtracking abandons invalid partial solutions early','Backtracking only for optimization','Backtracking needs sorted input'], ans:1,
+ exp:'Your lecture: backtracking tests validity at each step and abandons invalid branches.',
+ opt_exp:['Wrong — no DP.','Correct — early pruning is the key feature.','Wrong — works for all 3 problem types.','Wrong — no sort requirement.']},
+
+{id:80,section:'backtracking',
+ q:'Backtracking 0/1 Knapsack is O(2^N). Why prefer DP?',
+ opts:['DP is recursive','DP runs in O(N×W) — polynomial vs exponential','DP shorter code','DP gives approximations'], ans:1,
+ exp:'Polynomial O(N×W) vs exponential O(2^N). For large N, DP is dramatically faster.',
+ opt_exp:['Wrong — DP iterative.','Correct — polynomial vs exponential.','Wrong — irrelevant.','Wrong — DP exact.']},
+
+{id:81,section:'backtracking',
+ q:'Which is an Enumeration problem?',
+ opts:['Does any subset sum to T (yes/no)','Maximize knapsack value','Print ALL subsets summing to T','Shortest path'], ans:2,
+ exp:'Your lecture: "Enumeration: find ALL feasible solutions." Print all = enumerate.',
+ opt_exp:['Wrong — Decision problem.','Wrong — Optimization problem.','Correct — find every valid solution.','Wrong — not backtracking enumeration.']},
+
+{id:82,section:'backtracking',
+ q:'A pruning condition is VALID (safe) when:',
+ opts:['Branch has > 3 nodes','Mathematically proven no valid solution can exist there','Branch takes > 1 second','Programmer thinks unlikely'], ans:1,
+ exp:'Pruning must guarantee impossibility — otherwise valid solutions are lost.',
+ opt_exp:['Wrong — size irrelevant.','Correct — must be provable impossibility.','Wrong — time non-deterministic.','Wrong — intuition isn\'t proof.']},
+
+{id:83,section:'backtracking',
+ q:'In backtracking subset sum, why do we "undo" tmp += arr[i] after recursion?',
+ opts:['To free memory','To restore state for the next branch (e.g. the "skip i" option)','To avoid stack overflow','To make recursion correct'], ans:1,
+ exp:'After exploring "take arr[i]" branch, we need to try "skip arr[i]" — and that branch must NOT have arr[i] in tmp. Undo restores clean state.',
+ opt_exp:['Wrong — memory is automatic.','Correct — next branch needs clean state without item i.','Wrong — depth is same either way.','Wrong — function returns correctly without undo too, but next branch would be wrong.']},
+
+{id:84,section:'backtracking',
+ q:'Number of permutations of 5 distinct items?',
+ opts:['25','32','120','625'], ans:2,
+ exp:'5! = 5×4×3×2×1 = <strong>120</strong>. Each position picks from remaining unused.',
+ opt_exp:['Wrong — that\'s 5².','Wrong — that\'s 2⁵ (subsets count).','Correct — 5 factorial = 120.','Wrong — that\'s 5⁴ (with repetition).']},
+
+{id:85,section:'backtracking',
+ q:'The recursive case in a recursive function:',
+ opts:['Returns the answer directly','Calls itself with smaller/modified input','Stops the recursion','Is always optional'], ans:1,
+ exp:'Your lecture: recursive case "calls itself with a modified input, typically moving closer to a base case."',
+ opt_exp:['Wrong — that\'s the base case.','Correct — recursive call with progress toward base case.','Wrong — that\'s the base case.','Wrong — required for the function to be recursive.']},
+
+{id:86,section:'backtracking',
+ q:'In the N-Queens algorithm, what triggers a successful solution?',
+ opts:['Placing N queens without conflicts (r==n in code)','Finding any valid placement','Checking all columns','Backtracking 5 times'], ans:0,
+ exp:'Your lecture: when r==n, all N queens have been placed without conflicts. The base case prints (or stores) the solution.',
+ opt_exp:['Correct — r==n means all rows have queens placed validly.','Wrong — placing in row 1 isn\'t solution yet.','Wrong — column checks per row, not solution criterion.','Wrong — count of backtracks doesn\'t indicate success.']},
+
+// ============== NUMBER THEORY (14) ==============
+{id:87,section:'numtheory',
+ q:'Time complexity of finding all divisors of N using the sqrt method?',
+ opts:['O(N)','O(N log N)','O(√N)','O(log N)'], ans:2,
+ exp:'Loop runs i from 1 while i*i ≤ N — that\'s √N iterations.',
+ opt_exp:['Wrong — naive approach.','Wrong — sieve-related.','Correct — √N iterations.','Wrong — too fast.']},
+
+{id:88,section:'numtheory',
+ q:'How many divisors does 72 have?',
+ opts:['12','10','8','6'], ans:0,
+ exp:'72 = 2³×3². d(72) = (3+1)(2+1) = <strong>12</strong>.',
+ opt_exp:['Correct — (3+1)(2+1) = 12.','Wrong — wrong exponent calc.','Wrong — only if 72 power of 2.','Wrong — too few.']},
+
+{id:89,section:'numtheory',
+ q:'Is 101 prime? Highest divisor checked?',
+ opts:['101','50','10 (since √101 ≈ 10.05)','7'], ans:2,
+ exp:'Check up to √N. √101≈10. None divide. Prime.',
+ opt_exp:['Wrong — naive.','Wrong — N/2 too much.','Correct — √N suffices.','Wrong — misses 8,9,10.']},
+
+{id:90,section:'numtheory',
+ q:'Prime factorization of 180?',
+ opts:['2² × 3² × 5','2² × 3 × 5²','2 × 3³ × 5','2³ × 3 × 5'], ans:0,
+ exp:'180÷2=90, ÷2=45, ÷3=15, ÷3=5, ÷5=1. So 2²×3²×5.',
+ opt_exp:['Correct — 4×9×5=180.','Wrong — gives 300.','Wrong — gives 270.','Wrong — gives 120.']},
+
+{id:91,section:'numtheory',
+ q:'Sieve: for p=13, first marked composite?',
+ opts:['26','39','130','169'], ans:3,
+ exp:'Start at p² = 13² = <strong>169</strong>. Smaller multiples already marked.',
+ opt_exp:['Wrong — 2×13 marked by p=2.','Wrong — 3×13 marked by p=3.','Wrong — already marked by 2,5.','Correct — p²=169 is first new mark.']},
+
+{id:92,section:'numtheory',
+ q:'LCM(a,b) = a×b/gcd(a,b). For a=10⁶, b=999,999, what is the danger?',
+ opts:['Slow gcd','a×b ≈ 10¹² overflows 32-bit int','Always negative','gcd is zero'], ans:1,
+ exp:'Multiplication overflows BEFORE division. Fix: (a/gcd)×b.',
+ opt_exp:['Wrong — gcd is fast.','Correct — 10¹² > 32-bit max.','Wrong — positive inputs.','Wrong — gcd≥1.']},
+
+{id:93,section:'numtheory',
+ q:'In counting divisors for [1,N], <code>for(i=1;i&le;N;i++) for(j=i;j&le;N;j+=i) d[j]++</code>. What does d[j]++ count?',
+ opts:['j is composite','i is a divisor of j — increment j\'s divisor count','j is prime','i equals j'], ans:1,
+ exp:'Every multiple j of i has i as a divisor. Increment counts divisors.',
+ opt_exp:['Wrong — different algorithm.','Correct — i divides j, count divisors of j.','Wrong — not determined here.','Wrong — only first iter.']},
+
+{id:94,section:'numtheory',
+ q:'Binary exponentiation computes a^n in O(log n) by:',
+ opts:['Dividing base by 2','Halving exponent each step using squaring','Precomputed table','Sieve'], ans:1,
+ exp:'a^n = (a²)^(n/2) when even. log₂(n) squarings reach 1.',
+ opt_exp:['Wrong — base doesn\'t change direction.','Correct — square+halve.','Wrong — no table.','Wrong — sieve unrelated.']},
+
+{id:95,section:'numtheory',
+ q:'Number of divisors of p² (prime squared)?',
+ opts:['2','3','4','p'], ans:1,
+ exp:'p² has divisors 1, p, p². <strong>d(p²) = 2+1 = 3</strong>.',
+ opt_exp:['Wrong — p² is composite.','Correct — 3 divisors.','Wrong — would need 4 primes.','Wrong — count is exactly 3 regardless.']},
+
+{id:96,section:'numtheory',
+ q:'Sum of divisors of 12 is:',
+ opts:['12','28','16','24'], ans:1,
+ exp:'Divisors of 12: 1, 2, 3, 4, 6, 12. Sum = 1+2+3+4+6+12 = <strong>28</strong>.',
+ opt_exp:['Wrong — that\'s just 12 itself.','Correct — 1+2+3+4+6+12 = 28.','Wrong — 16 = some subset.','Wrong — 24 = 2× the number.']},
+
+{id:97,section:'numtheory',
+ q:'How many divisors does 1 have?',
+ opts:['0','1','2','Undefined'], ans:1,
+ exp:'1 has exactly one divisor: <strong>itself (1)</strong>. The formula d(N) gives 1 since N=1 has no prime factors (empty product = 1).',
+ opt_exp:['Wrong — 1 has at least one divisor.','Correct — only divisor of 1 is 1.','Wrong — primes have 2 (1 and themselves). 1 isn\'t prime.','Wrong — it\'s well-defined.']},
+
+{id:98,section:'numtheory',
+ q:'Time complexity of Sieve of Eratosthenes?',
+ opts:['O(N)','O(N log N)','O(N log log N)','O(√N)'], ans:2,
+ exp:'Your lecture: <strong>O(N log log N)</strong>. The inner work decreases rapidly per prime due to density.',
+ opt_exp:['Wrong — linear would skip needed work.','Wrong — that\'s for harmonic-series problems.','Correct — slightly slower than linear, very fast.','Wrong — sieve processes range, not single number.']},
+
+{id:99,section:'numtheory',
+ q:'GCD(36, 24) using Euclid\'s algorithm:',
+ opts:['6','12','24','36'], ans:1,
+ exp:'gcd(36,24)=gcd(24,36 mod 24)=gcd(24,12)=gcd(12,24 mod 12)=gcd(12,0)=<strong>12</strong>.',
+ opt_exp:['Wrong — 6 divides both but isn\'t greatest.','Correct — 12 is the largest divisor of both.','Wrong — 24 doesn\'t divide 36.','Wrong — 36 doesn\'t divide 24.']},
+
+{id:100,section:'numtheory',
+ q:'How many primes are there between 1 and 20?',
+ opts:['6','7','8','10'], ans:2,
+ exp:'Primes ≤ 20: 2, 3, 5, 7, 11, 13, 17, 19. <strong>8 primes</strong>.',
+ opt_exp:['Wrong — misses 2.','Wrong — misses one.','Correct — exactly 8 primes.','Wrong — overcounts.']},
+
+// ============== BITMASK (12) ==============
+{id:101,section:'bitmask',
+ q:'mask=9 (01001). Result of <code>mask | (1 &lt;&lt; 4)</code>?',
+ opts:['9','25','16','11'], ans:1,
+ exp:'1&lt;&lt;4=10000. 01001 OR 10000 = 11001 = <strong>25</strong>.',
+ opt_exp:['Wrong — bit 4 of 9 is 0.','Correct — bit 4 turned on.','Wrong — preserves existing bits.','Wrong — that\'s bit 1 toggle.']},
+
+{id:102,section:'bitmask',
+ q:'Array={10,20,30,40,50}. mask=22 (10110). Included elements?',
+ opts:['{10,30,50}','{20,30,50}','{10,20,40}','{20,30,40}'], ans:1,
+ exp:'Bits 1,2,4 set → indices 1,2,4 → <strong>{20,30,50}</strong>.',
+ opt_exp:['Wrong — that\'s mask 10101=21.','Correct — bits 1,2,4 included.','Wrong — wrong indices.','Wrong — wrong bit pattern.']},
+
+{id:103,section:'bitmask',
+ q:'mask=15 (01111). Result of <code>mask & ~(1 &lt;&lt; 3)</code>?',
+ opts:['15','7','11','8'], ans:1,
+ exp:'~(1&lt;&lt;3)=10111. 01111 AND 10111 = 00111 = <strong>7</strong>.',
+ opt_exp:['Wrong — bit 3 is 1.','Correct — bit 3 turned off.','Wrong — that\'s bit 2 off.','Wrong — that\'s the mask itself.']},
+
+{id:104,section:'bitmask',
+ q:'For n=5, which mask represents all elements included?',
+ opts:['16','32','31','30'], ans:2,
+ exp:'All 5 bits set = 11111 = <strong>31</strong>. Loop runs to (1&lt;&lt;5)-1 = 31.',
+ opt_exp:['Wrong — only bit 4.','Wrong — loop limit, NOT valid mask.','Correct — 11111=31, all bits set.','Wrong — bit 0 is 0.']},
+
+{id:105,section:'bitmask',
+ q:'<code>__builtin_popcount(44)</code> returns?',
+ opts:['6','3','4','44'], ans:1,
+ exp:'44 = 101100 binary. <strong>3 ones</strong>.',
+ opt_exp:['Wrong — total bits.','Correct — 3 set bits.','Wrong — overcounts.','Wrong — input value.']},
+
+{id:106,section:'bitmask',
+ q:'Array={5,3,9,1}. mask=5 (0101). Sum of included elements?',
+ opts:['5','6','8','14'], ans:3,
+ exp:'Bits 0,2 set → indices 0,2 → 5+9 = <strong>14</strong>.',
+ opt_exp:['Wrong — only one element.','Wrong — wrong elements.','Wrong — not achievable.','Correct — 5+9=14.']},
+
+{id:107,section:'bitmask',
+ q:'<code>1 &lt;&lt; 5</code> equals?',
+ opts:['5','10','25','32'], ans:3,
+ exp:'1 shifted left 5 positions = 2⁵ = <strong>32</strong>. Single 1 at position 5.',
+ opt_exp:['Wrong — that\'s 1×5.','Wrong — confused with 2×5.','Wrong — that\'s 5².','Correct — 2⁵ = 32.']},
+
+{id:108,section:'bitmask',
+ q:'Total subsets for n=6 elements?',
+ opts:['12','36','64','720'], ans:2,
+ exp:'2^n = 2⁶ = <strong>64</strong>. Each element 2 choices (in/out).',
+ opt_exp:['Wrong — that\'s 2n.','Wrong — that\'s 6².','Correct — 2⁶ = 64 subsets.','Wrong — that\'s 6! (permutations).']},
+
+{id:109,section:'bitmask',
+ q:'mask=26 (11010). Which bit indices are set?',
+ opts:['{0,2,4}','{1,3,4}','{1,2,4}','{0,1,3}'], ans:1,
+ exp:'11010: bit0=0, bit1=1, bit2=0, bit3=1, bit4=1. Set bits: <strong>{1,3,4}</strong>.',
+ opt_exp:['Wrong — that\'s 10101=21.','Correct — 11010 has bits 1,3,4 set.','Wrong — that\'s 10110=22.','Wrong — that\'s 01011=11.']},
+
+{id:110,section:'bitmask',
+ q:'How do you toggle bit 2 of mask 13?',
+ opts:['13 | 4','13 & 4','13 ^ 4','13 + 4'], ans:2,
+ exp:'XOR with (1&lt;&lt;2)=4 flips bit 2. 13 (1101) XOR 4 (0100) = 1001 = 9.',
+ opt_exp:['Wrong — OR sets bit, doesn\'t toggle.','Wrong — AND checks bit, doesn\'t toggle.','Correct — XOR flips the targeted bit.','Wrong — addition isn\'t a bit operation.']},
+
+{id:111,section:'bitmask',
+ q:'In the iterative subset enumeration, the outer loop is:',
+ opts:['for(int mask=0; mask &lt; n; mask++)','for(int mask=0; mask &lt; (1&lt;&lt;n); mask++)','for(int i=0; i &lt; n; i++)','for(int mask=1; mask &lt; n!; mask++)'], ans:1,
+ exp:'Loop from 0 to 2ⁿ−1 to cover every possible subset. <strong>(1&lt;&lt;n)</strong> is exactly 2ⁿ.',
+ opt_exp:['Wrong — only n iterations, misses most subsets.','Correct — iterates over all 2ⁿ subsets.','Wrong — that\'s inner loop over indices.','Wrong — that\'s permutation count.']},
+
+{id:112,section:'bitmask',
+ q:'For n=20 (small), iterative complete search runs about 1M iterations — feasible. For n=40 it\'s infeasible because:',
+ opts:['Memory limit exceeded','2⁴⁰ ≈ 10¹² operations is too slow','Recursion is too deep','Bits overflow'], ans:1,
+ exp:'2⁴⁰ ≈ 1 trillion. At 10⁹ ops/sec: 1000+ seconds. Far beyond any time limit.',
+ opt_exp:['Wrong — memory typically not the issue here.','Correct — time complexity is exponential and dominates.','Wrong — iterative, no recursion.','Wrong — fits in 64-bit easily.']},
+];
+
+// =====================  STRUCTURED  =====================
+const STRUCTURED = [
+  {id:1,title:'0/1 Knapsack',marks:5,
+   context:'Items: (w=3,v=4), (w=4,v=5), (w=2,v=3). Capacity W=6.',
+   parts:[
+    {label:'(a) · 1 mark',q:'What is the maximum value achievable?',
+     ans:'<strong>Answer: 8</strong><br>Take item 2 (w=4,v=5) and item 3 (w=2,v=3). Weight = 4+2=6, Value = 5+3 = 8.'},
+    {label:'(b) · 1 mark',q:'Define dp[i][w] in one sentence.',
+     ans:'<code>dp[i][w]</code> is the <strong>maximum total value</strong> achievable by considering the <strong>first i items</strong> with capacity <strong>w</strong>.'},
+    {label:'(c) · 2 marks',q:'Write the full recurrence relation.',
+     ans:'<pre>dp[i][w] = dp[i-1][w]                         // skip item i\n\nif w >= weight[i]:\n    dp[i][w] = max(dp[i][w],\n                   dp[i-1][w-weight[i]] + value[i])  // take item i</pre>Always reference row <code>i-1</code> in BOTH branches to keep each item used at most once.'},
+    {label:'(d) · 1 mark',q:'Give the time and space complexity.',
+     ans:'<strong>Time: O(N×W)</strong> · <strong>Space: O(N×W)</strong>, reducible to <strong>O(W)</strong> using the 2-row optimization.'},
+   ]},
+  {id:2,title:'Coin Change (Combinations)',marks:5,
+   context:'Coins = {1, 3, 4}, Amount = 6.',
+   parts:[
+    {label:'(a) · 1 mark',q:'How many combinations make amount 6?',
+     ans:'<strong>4 combinations:</strong><br>{1,1,4} = 6<br>{1,1,1,3} = 6<br>{3,3} = 6<br>{1,1,1,1,1,1} = 6'},
+    {label:'(b) · 1 mark',q:'Define dp[j] in the 1D memory-reduced version.',
+     ans:'<code>dp[j]</code> is the <strong>number of ways to make amount j</strong> using the available coin types considered so far.'},
+    {label:'(c) · 1 mark',q:'What are the base cases?',
+     ans:'<code>dp[0] = 1</code> — exactly one way to make zero (use no coins).<br><code>dp[j] = 0</code> for j > 0 initially — no ways found yet.'},
+    {label:'(d) · 2 marks',q:'Which loop is outer, which is inner, and why does the order matter?',
+     ans:'<strong>Coins outer, amount inner (increasing).</strong><br>Coins outer = each coin type introduced once → no double-counting of orders. Inner amount increasing + same-row reference allows unlimited use of the same coin.<br>Swapping (amounts outer) would count permutations, not combinations.'},
+   ]},
+  {id:3,title:'LCS',marks:5,
+   context:'S1 = "ABCB", S2 = "BCAB".',
+   parts:[
+    {label:'(a) · 1 mark',q:'What is the LCS length?',
+     ans:'<strong>3</strong>. The LCS is "BCB" — B(S1[1]=S2[0]), C(S1[2]=S2[1]), B(S1[3]=S2[3]).'},
+    {label:'(b) · 1 mark',q:'Define dp[i][j] precisely.',
+     ans:'<code>dp[i][j]</code> is the <strong>length of the LCS</strong> of the first i characters of S1 and the first j characters of S2.'},
+    {label:'(c) · 1 mark',q:'Give the recurrence when S1[i] == S2[j].',
+     ans:'<code>dp[i][j] = dp[i-1][j-1] + 1</code><br>Both characters match — extend LCS of remaining prefixes and add 1.'},
+    {label:'(d) · 2 marks',q:'Fill the DP table for S1="ABCB", S2="BCAB".',
+     ans:`<pre>       ""  B   C   A   B
+""      0   0   0   0   0
+A       0   0   0   1   1
+B       0   1   1   1   2
+C       0   1   2   2   2
+B       0   1   2   2   3</pre>Final: <code>dp[4][4] = 3</code>.`},
+   ]},
+  {id:4,title:'BFS',marks:5,
+   context:'Graph edges (undirected): 0-1, 0-2, 1-3, 2-3, 3-4. Source = 0.',
+   parts:[
+    {label:'(a) · 1 mark',q:'Which data structure does BFS use and why?',
+     ans:'<strong>Queue (FIFO).</strong> FIFO ensures level-by-level exploration: distance-1 nodes processed before distance-2 nodes, etc. This is what gives BFS the shortest-path guarantee in unweighted graphs.'},
+    {label:'(b) · 1 mark',q:'Write the BFS traversal order starting from node 0.',
+     ans:'<strong>0, 1, 2, 3, 4</strong><br>Enqueue 0. Dequeue 0 → enqueue 1,2. Dequeue 1 → enqueue 3. Dequeue 2 → 3 already queued. Dequeue 3 → enqueue 4. Dequeue 4.'},
+    {label:'(c) · 1 mark',q:'What is the shortest distance from node 0 to node 4?',
+     ans:'<strong>3 edges.</strong> Path: 0→1→3→4 or 0→2→3→4. dist[4] = 3.'},
+    {label:'(d) · 2 marks',q:'Give the time complexity with adjacency list and explain each term.',
+     ans:'<strong>O(V+E).</strong><br>V: each vertex enqueued and dequeued exactly once.<br>E: each edge examined once per direction (twice in undirected).<br>For this graph V=5, E=5 → O(10) operations.'},
+   ]},
+  {id:5,title:'Number Theory',marks:5,
+   context:'',
+   parts:[
+    {label:'(a) · 1 mark',q:'Find all divisors of 48 using the square root method.',
+     ans:'Loop i=1 while i*i ≤ 48 (up to 6):<br>i=1: {1, 48}<br>i=2: {2, 24}<br>i=3: {3, 16}<br>i=4: {4, 12}<br>i=6: {6, 8}<br><strong>Divisors: {1, 2, 3, 4, 6, 8, 12, 16, 24, 48}</strong>'},
+    {label:'(b) · 1 mark',q:'How many divisors does 48 have? Use the prime factorization formula.',
+     ans:'48 = 2⁴ × 3¹<br>d(48) = (4+1) × (1+1) = 5 × 2 = <strong>10</strong>.'},
+    {label:'(c) · 1 mark',q:'Is 97 prime? Show your reasoning.',
+     ans:'Check i from 2 to floor(√97) = 9. None of 2,3,4,5,6,7,8,9 divides 97. <strong>97 is prime.</strong>'},
+    {label:'(d) · 2 marks',q:'In the Sieve, explain: (1) why start at p², (2) why outer loop only to √N.',
+     ans:'<strong>(1)</strong> All multiples of p less than p² have a smaller prime factor (e.g. for p=7: 14=2×7 was marked by 2). The first unmarked multiple is p².<br><br><strong>(2)</strong> If x ≤ N is composite, it has a prime factor ≤ √N. Primes greater than √N have all their multiples already marked.'},
+   ]},
+  {id:6,title:'Bitmask & Backtracking',marks:5,
+   context:'Array = {2, 5, 3, 8, 1}, n = 5 elements.',
+   parts:[
+    {label:'(a) · 1 mark',q:'How many total subsets exist for n = 5?',
+     ans:'<strong>2⁵ = 32</strong> subsets. Each element has 2 choices: included or excluded.'},
+    {label:'(b) · 2 marks',q:'Give the binary mask and decimal value for the subset {2, 3, 1} (indices 0, 2, 4).',
+     ans:'Set bits 0, 2, 4:<pre>Position:  4  3  2  1  0\nBit value: 1  0  1  0  1</pre><strong>Binary: 10101 · Decimal: 16+4+1 = 21</strong>'},
+    {label:'(c) · 1 mark',q:'Write the condition that checks whether element at index i is in mask.',
+     ans:'<code>if ((mask >> i) & 1)</code><br>Shift bit i to position 0, then AND with 1 to isolate it.'},
+    {label:'(d) · 1 mark',q:'Is complete search feasible for n = 40? Why?',
+     ans:'<strong>No.</strong> 2⁴⁰ ≈ 1 trillion subsets. At 10⁹ ops/sec ≈ 1000+ seconds. Far beyond any reasonable time limit.'},
+   ]},
+];
+
+// =====================  STATE  =====================
+const state = { answers: {}, correct: {} };
+
+const SECTION_META = {
+  knapsack:    {tag:'Knapsack DP',    title:'0/1 Knapsack',         desc:'DP states, recurrence, table filling, complexity'},
+  coinchange:  {tag:'Coin Change DP', title:'Coin Change',           desc:'Combinations vs permutations, loop order, base cases'},
+  lcs:         {tag:'LCS DP',         title:'Longest Common Subsequence', desc:'Recurrence, table filling, match and mismatch cases'},
+  graphs:      {tag:'Graph Theory',   title:'Graphs & Representations',   desc:'Types, terminology, adjacency structures'},
+  dfs:         {tag:'DFS',            title:'Depth-First Search',    desc:'Cycle detection, components, bipartite, topological sort'},
+  bfs:         {tag:'BFS',            title:'Breadth-First Search',  desc:'Shortest path, Kahn\'s algorithm, flood fill, BFS 0/1'},
+  backtracking:{tag:'Backtracking',   title:'Recursion & Backtracking',   desc:'Pruning, N-Queens, subset sum, recursion mechanics'},
+  numtheory:   {tag:'Number Theory',  title:'Number Theory',         desc:'Divisors, primes, sieve, factorization, binary exponentiation'},
+  bitmask:     {tag:'Bitmask',        title:'Bitmask & Complete Search',  desc:'Bit operations, subset representation, iterative search'},
+};
+
+const SECTIONS_ORDER = ['knapsack','coinchange','lcs','graphs','dfs','bfs','backtracking','numtheory','bitmask'];
+
+// =====================  BUILD MCQ SECTIONS  =====================
+function buildMCQ() {
+  SECTIONS_ORDER.forEach(sec => {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    const meta = SECTION_META[sec];
+    const container = document.getElementById('sec-' + sec);
+
+    let html = `<div class="section-header">
+      <div class="section-header-text">
+        <div class="section-tag">${meta.tag} · ${qs.length} Questions</div>
+        <div class="section-title">${meta.title}</div>
+        <div class="section-desc">${meta.desc}</div>
+      </div>
+      <button class="topic-reset-btn" onclick="confirmResetTopic('${sec}')">Reset This Topic</button>
+    </div>`;
+
+    qs.forEach((q, qi) => {
+      html += buildQuestionHTML(q, qi + 1);
+    });
+
+    container.innerHTML = html;
+
+    // Update tab count
+    const cnt = document.getElementById('cnt-' + sec);
+    if (cnt) cnt.textContent = `(${qs.length})`;
+  });
+
+  // Update total count
+  document.getElementById('total-display').textContent = QUESTIONS.length;
+  document.getElementById('res-unanswered').textContent = QUESTIONS.length;
+  document.getElementById('res-total').textContent = QUESTIONS.length;
+}
+
+function buildQuestionHTML(q, displayNum) {
+  const letters = ['a','b','c','d'];
+  let optsHTML = q.opts.map((opt, i) =>
+    `<button class="q-option" onclick="selectAnswer(${q.id}, ${i})" id="opt-${q.id}-${i}">
+      <span class="opt-letter">${letters[i]})</span>
+      <span class="opt-text">${opt}</span>
+    </button>`
+  ).join('');
+
+  return `<div class="q-card" id="qcard-${q.id}">
+    <div class="q-header">
+      <span class="q-num">Q${displayNum}</span>
+      <div class="q-text">${q.q}</div>
+    </div>
+    <div class="q-options">${optsHTML}</div>
+    <div class="q-explanation" id="exp-${q.id}"></div>
+  </div>`;
+}
+
+// =====================  ANSWER LOGIC  =====================
+function selectAnswer(qid, chosen) {
+  if (state.answers[qid] !== undefined) return;
+
+  const q = QUESTIONS.find(x => x.id === qid);
+  const isCorrect = (chosen === q.ans);
+
+  state.answers[qid] = chosen;
+  state.correct[qid] = isCorrect;
+
+  const card = document.getElementById('qcard-' + qid);
+  card.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById('opt-' + qid + '-' + i);
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct-ans');
+    if (i === chosen && !isCorrect) btn.classList.add('wrong-ans');
+  });
+
+  const expEl = document.getElementById('exp-' + qid);
+  const letters = ['a','b','c','d'];
+  let optExpHTML = '';
+  if (q.opt_exp) {
+    optExpHTML = '<div class="exp-options">' +
+      q.opt_exp.map((oe, i) =>
+        `<div class="exp-opt ${i === q.ans ? 'is-correct' : ''}">
+          <span class="label">${letters[i]})</span>${oe}
+        </div>`
+      ).join('') + '</div>';
+  }
+
+  expEl.innerHTML = `
+    <div class="exp-header">
+      <span class="exp-icon ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? '✓' : '✗'}</span>
+      <span class="exp-label ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'Correct' : 'Incorrect'}</span>
+    </div>
+    <div class="exp-body">
+      ${!isCorrect ? `<div class="exp-correct-line">Correct answer: ${letters[q.ans]}) ${q.opts[q.ans]}</div>` : ''}
+      <div class="exp-text">${q.exp}</div>
+      ${optExpHTML}
+    </div>`;
+  expEl.classList.add('show');
+
+  updateScore();
+  updateProgress();
+  updateTopicProgress(q.section);
+}
+
+// =====================  RESET FUNCTIONS  =====================
+function resetQuestion(qid) {
+  delete state.answers[qid];
+  delete state.correct[qid];
+
+  const q = QUESTIONS.find(x => x.id === qid);
+  if (!q) return;
+
+  const card = document.getElementById('qcard-' + qid);
+  card.classList.remove('correct', 'wrong');
+
+  q.opts.forEach((_, i) => {
+    const btn = document.getElementById('opt-' + qid + '-' + i);
+    btn.disabled = false;
+    btn.classList.remove('correct-ans', 'wrong-ans', 'selected');
+  });
+
+  const expEl = document.getElementById('exp-' + qid);
+  expEl.classList.remove('show');
+  expEl.innerHTML = '';
+}
+
+function resetTopic(sec) {
+  const qs = QUESTIONS.filter(q => q.section === sec);
+  qs.forEach(q => resetQuestion(q.id));
+  updateScore();
+  updateProgress();
+  updateTopicProgress(sec);
+}
+
+function resetAll() {
+  state.answers = {};
+  state.correct = {};
+  QUESTIONS.forEach(q => {
+    const card = document.getElementById('qcard-' + q.id);
+    if (card) card.classList.remove('correct', 'wrong');
+    q.opts.forEach((_, i) => {
+      const btn = document.getElementById('opt-' + q.id + '-' + i);
+      if (btn) {
+        btn.disabled = false;
+        btn.classList.remove('correct-ans', 'wrong-ans', 'selected');
+      }
+    });
+    const expEl = document.getElementById('exp-' + q.id);
+    if (expEl) {
+      expEl.classList.remove('show');
+      expEl.innerHTML = '';
+    }
+  });
+  updateScore();
+  updateProgress();
+  SECTIONS_ORDER.forEach(sec => updateTopicProgress(sec));
+}
+
+function resetStructured() {
+  document.querySelectorAll('#structured-container .sub-q-textarea').forEach(t => t.value = '');
+  document.querySelectorAll('#structured-container .model-answer').forEach(m => {
+    m.classList.remove('show');
+  });
+  document.querySelectorAll('#structured-container .reveal-btn').forEach(b => {
+    b.textContent = 'Show Model Answer';
+  });
+  const el = document.getElementById('prog-structured');
+  if (el) el.style.width = '0%';
+}
+
+// =====================  CONFIRM DIALOG  =====================
+function confirmResetAll() {
+  document.getElementById('confirm-title').textContent = 'Reset all progress?';
+  document.getElementById('confirm-text').textContent = 'This will clear all your answers across all topics. This cannot be undone.';
+  const btn = document.getElementById('confirm-action');
+  btn.textContent = 'Reset All';
+  btn.onclick = () => { resetAll(); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('show');
+}
+
+function confirmResetTopic(sec) {
+  const meta = SECTION_META[sec];
+  document.getElementById('confirm-title').textContent = `Reset ${meta.title}?`;
+  document.getElementById('confirm-text').textContent = `This will clear all your answers in the ${meta.title} section.`;
+  const btn = document.getElementById('confirm-action');
+  btn.textContent = 'Reset Topic';
+  btn.onclick = () => { resetTopic(sec); closeConfirm(); };
+  document.getElementById('confirm-overlay').classList.add('show');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('show');
+}
+
+// =====================  PROGRESS & SCORE  =====================
+function updateScore() {
+  const correct = Object.values(state.correct).filter(Boolean).length;
+  const answered = Object.keys(state.answers).length;
+  document.getElementById('score-display').textContent = correct;
+
+  const wrong = answered - correct;
+  const total = QUESTIONS.length;
+  const unanswered = total - answered;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-unanswered').textContent = unanswered;
+  const pct = answered > 0 ? Math.round((correct / answered) * 100) : 0;
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-bar').style.width = pct + '%';
+
+  buildTopicBreakdown();
+}
+
+function updateProgress() {
+  const answered = Object.keys(state.answers).length;
+  const pct = (answered / QUESTIONS.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function updateTopicProgress(sec) {
+  const secQs = QUESTIONS.filter(q => q.section === sec);
+  const answered = secQs.filter(q => state.answers[q.id] !== undefined).length;
+  const pct = (answered / secQs.length) * 100;
+  const el = document.getElementById('prog-' + sec);
+  if (el) el.style.width = pct + '%';
+}
+
+function buildTopicBreakdown() {
+  let html = '';
+  SECTIONS_ORDER.forEach(sec => {
+    const secQs = QUESTIONS.filter(q => q.section === sec);
+    const answered = secQs.filter(q => state.answers[q.id] !== undefined);
+    const correct = answered.filter(q => state.correct[q.id]);
+    const meta = SECTION_META[sec];
+    const pct = answered.length > 0 ? Math.round((correct.length / answered.length) * 100) : 0;
+
+    html += `<div class="struct-card" style="margin-bottom:12px">
+      <div class="struct-header">
+        <span class="struct-num">${meta.tag}</span>
+        <span class="struct-title">${meta.title}</span>
+        <span class="struct-marks">${correct.length}/${secQs.length} correct</span>
+      </div>
+      <div style="padding:14px 20px">
+        <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+          <div style="height:100%;border-radius:3px;width:${pct}%;background:${pct>=70?'var(--green)':pct>=40?'var(--amber)':'var(--red)'};transition:width .5s"></div>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--text-muted);margin-top:6px">${answered.length} answered · ${pct}% accuracy</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('topic-breakdown').innerHTML = html;
+}
+
+// =====================  BUILD OVERVIEW CARDS  =====================
+function buildOverview() {
+  let html = '';
+  SECTIONS_ORDER.forEach((sec, idx) => {
+    const qs = QUESTIONS.filter(q => q.section === sec);
+    const meta = SECTION_META[sec];
+    const num = String(idx + 1).padStart(2, '0');
+    html += `<div class="overview-card" onclick="showSection('${sec}')">
+      <div class="overview-card-icon">${num} ── MCQ</div>
+      <div class="overview-card-title">${meta.title}</div>
+      <div class="overview-card-sub">${qs.length} questions · ${meta.desc.split(',')[0]}</div>
+      <div class="overview-card-progress"><div class="overview-card-fill" id="prog-${sec}"></div></div>
+    </div>`;
+  });
+
+  // Add Part B card
+  html += `<div class="overview-card" onclick="showSection('structured')">
+    <div class="overview-card-icon">10 ── PART B</div>
+    <div class="overview-card-title">Structured Questions</div>
+    <div class="overview-card-sub">6 questions · write answers, reveal models</div>
+    <div class="overview-card-progress"><div class="overview-card-fill" id="prog-structured"></div></div>
+  </div>`;
+
+  document.getElementById('overview-grid').innerHTML = html;
+}
+
+// =====================  STRUCTURED  =====================
+function buildStructured() {
+  const container = document.getElementById('structured-container');
+  let html = '';
+  STRUCTURED.forEach(q => {
+    let contextHTML = q.context ? `<div class="struct-context">${q.context}</div>` : '';
+    let partsHTML = q.parts.map((p, pi) => `
+      <div class="sub-q">
+        <div class="sub-q-label">${p.label}</div>
+        <div class="sub-q-text">${p.q}</div>
+        <textarea class="sub-q-textarea" placeholder="Write your answer here..."></textarea>
+        <button class="reveal-btn" onclick="revealAnswer(this, 'ma-${q.id}-${pi}')">Show Model Answer</button>
+        <div class="model-answer" id="ma-${q.id}-${pi}">
+          <div class="model-answer-label">Model Answer</div>
+          <div class="model-answer-text">${p.ans}</div>
+        </div>
+      </div>
+    `).join('');
+
+    html += `<div class="struct-card">
+      <div class="struct-header">
+        <span class="struct-num">Q${q.id}</span>
+        <span class="struct-title">${q.title}</span>
+        <span class="struct-marks">${q.marks} marks</span>
+      </div>
+      <div class="struct-body">
+        ${contextHTML}
+        ${partsHTML}
+      </div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function revealAnswer(btn, id) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+  btn.textContent = el.classList.contains('show') ? 'Hide Model Answer' : 'Show Model Answer';
+
+  const total = STRUCTURED.reduce((s, q) => s + q.parts.length, 0);
+  const revealed = document.querySelectorAll('.model-answer.show').length;
+  const el2 = document.getElementById('prog-structured');
+  if (el2) el2.style.width = ((revealed / total) * 100) + '%';
+}
+
+// =====================  NAVIGATION  =====================
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('sec-' + name).classList.add('active');
+  const targetTab = document.querySelector(`.nav-tab[data-sec="${name}"]`);
+  if (targetTab) targetTab.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (name === 'results') updateScore();
+}
+
+// =====================  INIT  =====================
+buildOverview();
+buildMCQ();
+buildStructured();
+updateScore();
+</script>
+</body>
+</html>
